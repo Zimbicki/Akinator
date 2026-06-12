@@ -13,6 +13,7 @@ class PerguntaPage extends StatefulWidget {
 
 class _PerguntaPageState extends State<PerguntaPage> {
   late Pergunta? _atual;
+  String _dogGif = 'https://media.tenor.com/pZxJ1m0eg8kAAAAM/doge-type.gif';
 
   @override
   void initState() {
@@ -20,10 +21,23 @@ class _PerguntaPageState extends State<PerguntaPage> {
     _atual = widget.engine.proximaPergunta();
   }
 
-  void _responder(Resposta r) {
+  void _responder(Resposta r) async {
+    setState(() {
+      if (r == Resposta.sim || r == Resposta.provavelmenteSim) {
+        _dogGif = 'https://media.tenor.com/ygg6FxDJeLMAAAAM/sealdog-black-dog-wagging-tail.gif';
+      } else if (r == Resposta.nao || r == Resposta.provavelmenteNao) {
+        _dogGif = 'https://media.tenor.com/90uqX2bLJgIAAAAM/what.gif';
+      } else {
+        _dogGif = 'https://media.tenor.com/pZxJ1m0eg8kAAAAM/doge-type.gif';
+      }
+    });
+
+    await Future.delayed(const Duration(milliseconds: 700));
+
     widget.engine.responder(_atual!, r);
     final prox = widget.engine.proximaPergunta();
     if (prox == null) {
+      if (!mounted) return;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -31,7 +45,11 @@ class _PerguntaPageState extends State<PerguntaPage> {
         ),
       );
     } else {
-      setState(() => _atual = prox);
+      if (!mounted) return;
+      setState(() {
+        _atual = prox;
+        _dogGif = 'https://media.tenor.com/pZxJ1m0eg8kAAAAM/doge-type.gif';
+      });
     }
   }
 
@@ -39,8 +57,6 @@ class _PerguntaPageState extends State<PerguntaPage> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final pergunta = _atual!;
-    final n = widget.engine.perguntasFeitas + 1;
-    final progresso = n / widget.engine.maxPerguntas;
 
     return Scaffold(
       body: Container(
@@ -69,36 +85,32 @@ class _PerguntaPageState extends State<PerguntaPage> {
                               color: Colors.white),
                           onPressed: () => Navigator.pop(context),
                         ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Pergunta $n de ${widget.engine.maxPerguntas}',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: LinearProgressIndicator(
-                                  value: progresso.clamp(0, 1),
-                                  minHeight: 6,
-                                  backgroundColor:
-                                      Colors.white.withOpacity(0.25),
-                                  valueColor:
-                                      const AlwaysStoppedAnimation<Color>(
-                                          Colors.white),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 40),
+                        const Spacer(),
                       ],
+                    ),
+                    const SizedBox(height: 10),
+                    // GIF do Cachorro
+                    Container(
+                      height: 160,
+                      width: 160,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 15,
+                            offset: const Offset(0, 5),
+                          )
+                        ],
+                      ),
+                      child: ClipOval(
+                        child: Image.network(
+                          _dogGif,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) => const Icon(Icons.pets, size: 64, color: Colors.grey),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 24),
                     Expanded(

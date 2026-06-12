@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../engine.dart';
 import 'home_page.dart';
 
@@ -13,6 +14,13 @@ class ResultadoPage extends StatefulWidget {
 class _ResultadoPageState extends State<ResultadoPage> {
   bool? _acertou;
   int _indicePalpite = 0;
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
+  @override
+  void dispose() {
+    _audioPlayer.dispose();
+    super.dispose();
+  }
 
   void _voltarHome() {
     Navigator.pushAndRemoveUntil(
@@ -32,6 +40,11 @@ class _ResultadoPageState extends State<ResultadoPage> {
     } else {
       _voltarHome();
     }
+  }
+
+  void _marcarErro() async {
+    setState(() => _acertou = false);
+    await _audioPlayer.play(AssetSource('audio/fahhh_KcgAXfs.mp3'));
   }
 
   @override
@@ -94,15 +107,27 @@ class _ResultadoPageState extends State<ResultadoPage> {
                             child: Column(
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.all(20),
+                                  height: 120,
+                                  width: 120,
                                   decoration: BoxDecoration(
-                                    color: cs.primaryContainer,
+                                    color: Colors.white,
                                     shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.15),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 5),
+                                      )
+                                    ],
                                   ),
-                                  child: Icon(
-                                    Icons.school,
-                                    size: 64,
-                                    color: cs.primary,
+                                  child: ClipOval(
+                                    child: Image.network(
+                                      acertou 
+                                          ? 'https://media.tenor.com/ygg6FxDJeLMAAAAM/sealdog-black-dog-wagging-tail.gif'
+                                          : 'https://media.tenor.com/pZxJ1m0eg8kAAAAM/doge-type.gif',
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (context, error, stackTrace) => const Icon(Icons.pets, size: 64, color: Colors.grey),
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: 16),
@@ -139,7 +164,7 @@ class _ResultadoPageState extends State<ResultadoPage> {
                       const SizedBox(height: 28),
                       if (_acertou == null) _AcaoInicial(
                         onAcertou: () => setState(() => _acertou = true),
-                        onErrou: () => setState(() => _acertou = false),
+                        onErrou: _marcarErro,
                       ) else if (_acertou == true) _Comemoracao(
                         onJogarNovamente: _voltarHome,
                       ) else _ProximoPalpite(
